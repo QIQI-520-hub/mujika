@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>明日方舟 × BanG Dream! Ave Mujica</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            color: #a0a0c0;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .card-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 450px;
+            margin: 0 auto;
+            perspective: 1500px;
+        }
+        
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .card-front {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url('https://i1.hdslb.com/bfs/new_dyn/826d2768d08cd397a3dcee1aeb8473761105739740.png@1192w.avif') center/cover;
+        }
+        
+        .card-back {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url('http://i0.hdslb.com/bfs/new_dyn/f15bc7e4eb289fee50d65f7523e28ca5313184784.jpg') center/cover;
+            transform: rotateY(180deg);
+        }
+        
+        .card-title {
+            font-size: 3rem;
+            font-weight: 800;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.7);
+            margin-bottom: 20px;
+            z-index: 2;
+        }
+        
+        .card-front .card-title {
+            color: #ff7e5f;
+        }
+        
+        .card-back .card-title {
+            color: #9c27b0;
+        }
+        
+        .card-desc {
+            font-size: 1.2rem;
+            max-width: 80%;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.7);
+            margin-bottom: 30px;
+            z-index: 2;
+        }
+        
+        .click-hint {
+            position: absolute;
+            bottom: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 2;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            z-index: 3;
+        }
+        
+        .arknights-logo {
+            color: #ff7e5f;
+        }
+        
+        .mujica-logo {
+            color: #9c27b0;
+            display: none;
+        }
+        
+        .flipped .arknights-logo {
+            display: none;
+        }
+        
+        .flipped .mujica-logo {
+            display: block;
+        }
+        
+        .characters {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+        }
+        
+        .character {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #ccc;
+            overflow: hidden;
+            border: 3px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+        }
+        
+        .character:hover {
+            transform: translateY(-10px);
+        }
+        
+        .c1 { background: url('http://i0.hdslb.com/bfs/new_dyn/010b8ff7d904dcf9d0d4af4865ee13a0369311049.png') center/cover; }
+        .c2 { background: url('http://i0.hdslb.com/bfs/new_dyn/af6fa226910cf6afc15457715be5432b382414657.jpg') center/cover; }
+        .c3 { background: url('https://i1.hdslb.com/bfs/new_dyn/15732d28c726ed6e99be652a0f542b03399951476.jpg@330w_270h_1s.avif') center/cover; }
+        .c4 { background: url('https://i1.hdslb.com/bfs/new_dyn/81de5a629899fad3ab5c173ea39bc430598666247.png@474w_270h_1s.avif') center/cover; }
+        .c5 { background: url('http://i0.hdslb.com/bfs/new_dyn/27c3784155e27801345480ab46d60f27235727424.jpg') center/cover; }
+        
+        /* 音乐播放器样式 */
+        .music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ff7e5f;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .play-btn:hover {
+            background: #ff906f;
+            transform: scale(1.1);
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .volume-slider {
+            width: 80px;
+            -webkit-appearance: none;
+            height: 5px;
+            border-radius: 5px;
+            background: #5a5a8a;
+            outline: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #ff7e5f;
+            cursor: pointer;
+        }
+        
+        .music-info {
+            font-size: 0.9rem;
+            color: #a0a0c0;
+        }
+        
+        /* 惊喜链接样式 */
+        .surprise-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .bilibili-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(45deg, #fb7299, #ffa5d5);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(251, 114, 153, 0.4);
+            transition: all 0.3s;
+            animation: bounce 2s infinite;
+        }
+        
+        .bilibili-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(251, 114, 153, 0.6);
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .bilibili-btn i {
+            font-size: 1.2rem;
+        }
+        
+        /* 惊喜弹窗 */
+        .surprise-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 2px solid #fb7299;
+        }
+        
+        .modal-content h2 {
+            color: #fb7299;
+            margin-bottom: 20px;
+        }
+        
+        .modal-content p {
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .modal-btn {
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .confirm-btn {
+            background: linear-gradient(45deg, #fb7299, #ffa5d5);
+            color: white;
+        }
+        
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #a0a0c0;
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .card-container {
+                height: 400px;
+            }
+            
+            .card-title {
+                font-size: 2.5rem;
+            }
+            
+            .character {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .music-player {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                border-radius: 15px;
+            }
+            
+            .surprise-link {
+                top: 10px;
+                right: 10px;
+            }
+            
+            .bilibili-btn {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .card-container {
+                height: 350px;
+            }
+            
+            .card-title {
+                font-size: 2rem;
+            }
+            
+            .character {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .bilibili-btn span {
+                display: none;
+            }
+            
+            .bilibili-btn {
+                padding: 10px;
+                border-radius: 50%;
+            }
+            
+            .bilibili-btn i {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>明日方舟 × BanG Dream! Ave Mujica</h1>
+        <p class="subtitle">点击卡片探索另一个世界，享受背景音乐</p>
+        
+        <div class="card-container">
+            <div class="card" id="card">
+                <div class="logo arknights-logo">ARKNIGHTS</div>
+                <div class="logo mujica-logo">Ave Mujica</div>
+                
+                <div class="card-front">
+                    <h2 class="card-title">明日方舟</h2>
+                    <p class="card-desc">罗德岛的战术头脑，等待您的指挥，博士</p>
+                    <div class="click-hint">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <span>点击探索另一个世界</span>
+                    </div>
+                </div>
+                
+                <div class="card-back">
+                    <h2 class="card-title">Ave Mujica</h2>
+                    <p class="card-desc">金属面具之下，是五位少女炽热的音乐之魂</p>
+                    <div class="click-hint">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <span>点击返回明日方舟</span>
+                    </div>
+                </div>
+                
+                <div class="characters">
+                    <div class="character c1"></div>
+                    <div class="character c2"></div>
+                    <div class="character c3"></div>
+                    <div class="character c4"></div>
+                    <div class="character c5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 惊喜链接 -->
+    <div class="surprise-link">
+        <a href="#" id="bilibili-link" class="bilibili-btn">
+            <i class="fas fa-play-circle"></i>
+            <span>惊喜彩蛋</span>
+        </a>
+    </div>
+
+    <!-- 音乐播放器 -->
+    <div class="music-player">
+        <button id="play-btn" class="play-btn">
+            <i class="fas fa-pause"></i>
+        </button>
+        
+        <div class="volume-control">
+            <i class="fas fa-volume-up"></i>
+            <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.1" value="0.7">
+        </div>
+        
+        <div class="music-info">
+            正在播放: Ave Mujica - 黒のバンセム
+        </div>
+    </div>
+
+    <!-- 惊喜弹窗 -->
+    <div class="surprise-modal" id="surprise-modal">
+        <div class="modal-content">
+            <h2>发现惊喜!</h2>
+            <p>您即将前往B站观看「明日方舟 × BanG Dream! Ave Mujica」的官方视频，准备好享受视听盛宴了吗？</p>
+            <div class="modal-buttons">
+                <button class="modal-btn confirm-btn" id="confirm-btn">立即前往</button>
+                <button class="modal-btn cancel-btn" id="cancel-btn">稍后再看</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="bg-music" loop>
+        <source src="http://music.163.com/song/media/outer/url?id=2085117641.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const card = document.getElementById('card');
+            const audioPlayer = document.getElementById('bg-music');
+            const playBtn = document.getElementById('play-btn');
+            const volumeSlider = document.getElementById('volume-slider');
+            const bilibiliLink = document.getElementById('bilibili-link');
+            const surpriseModal = document.getElementById('surprise-modal');
+            const confirmBtn = document.getElementById('confirm-btn');
+            const cancelBtn = document.getElementById('cancel-btn');
+            
+            // 卡片点击事件
+            card.addEventListener('click', function() {
+                this.classList.toggle('flipped');
+            });
+            
+            // 播放/暂停功能
+            playBtn.addEventListener('click', function() {
+                if (audioPlayer.paused) {
+                    audioPlayer.play();
+                    playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    audioPlayer.pause();
+                    playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+            
+            // 音量控制
+            volumeSlider.addEventListener('input', function() {
+                audioPlayer.volume = volumeSlider.value;
+            });
+            
+            // B站链接点击事件
+            bilibiliLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                surpriseModal.style.display = 'flex';
+            });
+            
+            // 确认跳转
+            confirmBtn.addEventListener('click', function() {
+                window.open('https://www.bilibili.com/video/BV1bveDzcEY7/?spm_id_from=333.1387.0.0');
+                surpriseModal.style.display = 'none';
+            });
+            
+            // 取消跳转
+            cancelBtn.addEventListener('click', function() {
+                surpriseModal.style.display = 'none';
+            });
+            
+            // 点击模态框外部关闭
+            surpriseModal.addEventListener('click', function(e) {
+                if (e.target === surpriseModal) {
+                    surpriseModal.style.display = 'none';
+                }
+            });
+            
+            // 添加键盘支持
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space') {
+                    card.classList.toggle('flipped');
+                }
+            });
+            
+            // 尝试自动播放音乐
+            audioPlayer.play().then(() => {
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            }).catch(error => {
+                console.log('自动播放失败，需要用户交互:', error);
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+        });
+    </script>
+</body>
+</html>
